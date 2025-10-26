@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Friendship Letter — Magical Mode</title>
+<style>
+:root{
+    --accent1:#8a2be2;
+    --accent2:#6a5acd;
+    --glow:#a98cff;
+    --text:#eee;
+    --card:#000000cc;
+}
+body{
+    margin:0;
+    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    background: radial-gradient(ellipse at bottom, #05021a 0%, #0c0b1f 40%, #0b0520 100%);
+    color:var(--text);
+    overflow:hidden;
+}
+
+/* Stars */
+.stars, .stars2, .stars3{
+    position:fixed;
+    inset:0;
+    background-repeat:repeat;
+    pointer-events:none;
+    z-index:0;
+}
+.stars{background-image: radial-gradient(#ffffff 0.8px, transparent 0.9px); background-size:40px 40px; opacity:0.5;}
+.stars2{background-image: radial-gradient(#fff5 0.9px, transparent 1px); background-size:80px 80px; opacity:0.35; animation: drift 60s linear infinite;}
+.stars3{background-image: radial-gradient(#fff2 0.7px, transparent 0.9px); background-size:120px 120px; opacity:0.25; animation: drift 100s linear infinite reverse;}
+@keyframes drift { from{ transform: translateY(0)} to{ transform: translateY(-200px)} }
+
+/* Layout */
+.container{
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    z-index:2;
+}
+.video-half{
+    flex:1;
+    background:black;
+    position:relative;
+}
+.letter-half{
+    flex:1;
+    display:flex;
+    padding:20px;
+    gap:20px;
+    background:var(--card);
+    overflow:hidden;
+}
+.column{
+    flex:1;
+    overflow:auto;
+    padding-right:10px;
+}
+
+/* Input card */
+.input-card{
+    position:absolute;
+    top:50px;
+    left:50%;
+    transform:translateX(-50%);
+    z-index:4;
+    background: rgba(0,0,0,0.85);
+    padding:20px;
+    border-radius:12px;
+    width:90%;
+    max-width:500px;
+    color:white;
+}
+.input-card input{
+    width:100%;
+    padding:10px;
+    margin:5px 0 10px 0;
+    border-radius:8px;
+    border:none;
+}
+.input-card button{
+    width:100%;
+    padding:12px;
+    border:none;
+    border-radius:12px;
+    background: linear-gradient(90deg,var(--accent1),var(--accent2));
+    color:white;
+    font-weight:700;
+    cursor:pointer;
+}
+
+/* Reply button */
+.reply-btn{
+    margin-top:10px;
+    padding:10px 14px;
+    background:linear-gradient(90deg,#00c853,#00796b);
+    border:none;
+    border-radius:999px;
+    color:white;
+    cursor:pointer;
+    font-weight:700;
+}
+
+/* Responsive */
+@media(max-width:768px){
+    .letter-half{
+        flex-direction:column;
+    }
+}
+</style>
+</head>
+<body>
+
+<div class="stars"></div>
+<div class="stars2"></div>
+<div class="stars3"></div>
+
+<div class="container">
+
+    <div class="video-half" id="videoContainer"></div>
+
+    <div class="letter-half" id="letterContainer">
+        <div class="column" id="column1"></div>
+        <div class="column" id="column2"></div>
+    </div>
+
+    <div class="input-card" id="inputCard">
+        <label>Your Name</label>
+        <input id="senderName" type="text" value="Ebenezer">
+        <label>Friend's Name</label>
+        <input id="receiverName" type="text" value="Grace">
+        <label>WhatsApp Number (for replies)</label>
+        <input id="whatsappNumber" type="tel" placeholder="+254712345678">
+        <label>YouTube Link</label>
+        <input id="youtubeLink" type="text" placeholder="https://www.youtube.com/watch?v=...">
+        <button id="generateBtn">Generate Letter</button>
+    </div>
+
+</div>
+
+<script>
+// Helper functions
+function generateFriendMessage(sender, receiver){
+    const phrases = [
+        `${receiver}, you bring light into ordinary days — thank you for being you.`,
+        `Hey ${receiver}, I always appreciate your laugh and how you lift everyone's mood.`,
+        `${receiver}, your kindness matters. I’m grateful to call you a friend.`,
+        `Every adventure with you is a memory I keep smiling about, ${receiver}.`,
+        `You have this calm energy that makes hard days easier — thank you, ${receiver}.`,
+        `${receiver}, you’re someone I can always count on. That means the world.`,
+        `Just a note to say: thank you for listening, for laughing, and for being amazing, ${receiver}.`,
+        `When I think of good friends, your name is at the top, ${receiver}.`
+    ];
+    let result = `Dear ${receiver},\n\n`;
+    let words = 0;
+    while(words < 70){
+        const p = phrases[Math.floor(Math.random()*phrases.length)];
+        result += p + "\n\n";
+        words += p.split(/\s+/).length;
+    }
+    result += `Warmly,\n${sender}`;
+    return result;
+}
+
+// Main
+document.getElementById('generateBtn').addEventListener('click', ()=>{
+    const sender = document.getElementById('senderName').value.trim();
+    const receiver = document.getElementById('receiverName').value.trim();
+    const number = document.getElementById('whatsappNumber').value.trim();
+    const ytLink = document.getElementById('youtubeLink').value.trim();
+
+    if(!sender||!receiver) return alert("Fill names!");
+
+    // inject YouTube video
+    if(ytLink){
+        let videoId = "";
+        if(ytLink.includes("v=")){
+            videoId = ytLink.split("v=")[1].split("&")[0];
+        } else {
+            videoId = ytLink.split("/").pop();
+        }
+        document.getElementById('videoContainer').innerHTML =
+            `<iframe width="100%" height="100%" src="https://www.youtube.com/embed/${videoId}?autoplay=1&mute=0" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+    }
+
+    // generate letter and split into two columns
+    const letter = generateFriendMessage(sender,receiver);
+    const words = letter.split(/\s+/);
+    const mid = Math.ceil(words.length/2);
+    const col1 = words.slice(0,mid).join(" ");
+    const col2 = words.slice(mid).join(" ");
+    const column1 = document.getElementById('column1');
+    const column2 = document.getElementById('column2');
+    column1.textContent = col1;
+    column2.textContent = col2;
+
+    // hide input card
+    document.getElementById('inputCard').style.display='none';
+
+    // infinite auto-scroll
+    let pos = 0;
+    const scrollHeight = column1.scrollHeight - column1.clientHeight;
+    setInterval(()=>{
+        pos += 0.5;
+        if(pos >= scrollHeight) pos = 0;
+        column1.scrollTop = pos;
+        column2.scrollTop = pos;
+    }, 80);
+
+    // reply button
+    if(number){
+        const btn = document.createElement('button');
+        btn.textContent = "💬 Reply on WhatsApp";
+        btn.className="reply-btn";
+        btn.onclick = ()=>{
+            const digits = number.replace(/\D/g,'');
+            const replyMsg = encodeURIComponent(`Hi ${sender}, I just read your message — thank you! 💫`);
+            window.open(`https://wa.me/${digits}?text=${replyMsg}`,'_blank');
+        };
+        document.getElementById('letterContainer').appendChild(btn);
+    }
+});
+</script>
+</body>
+  </html>
